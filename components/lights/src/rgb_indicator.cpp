@@ -2,6 +2,7 @@
 #include "esp_timer.h"
 #include "driver/gpio.h"
 #include "led_strip.h"
+#include "freertos/FreeRTOS.h"
 
 RGBIndicator::RGBIndicator():
 strip(nullptr),
@@ -94,3 +95,12 @@ void RGBIndicator::update(){
     applyColor();
 }
 
+
+void RGBIndicator::Initialize(){
+    //Initialization blink
+    setColor(255,0,0);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    setColor(0,0,255);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    setColor(0,255,0);
+}

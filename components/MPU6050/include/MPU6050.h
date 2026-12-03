@@ -24,14 +24,16 @@ struct IMUData{
 
 class MPU6050{
     public:
-        MPU050(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin);
+        MPU6050(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin);
+        ~MPU6050();
         esp_err_t begin();
         bool getData(IMUData& data);
         bool isNewDataAvailable() const;
         void stop();
+        void Calibrate();
 
     private:
-         static constexpr uint8_t ADDRESS = 0x68;
+        static constexpr uint8_t ADDRESS = 0x68;
 
         static constexpr uint8_t REG_PWR_MGMT_1 = 0x6B;
         static constexpr uint8_t REG_SMPLRT_DIV = 0x19;
@@ -72,4 +74,12 @@ class MPU6050{
 
         // GPIO interrupt handler
         static void IRAM_ATTR interruptHandler(void* arg);
+
+        // calibration
+        float offset_wx = 0.0;
+        float offset_wy = 0.0;
+        float offset_wz = 0.0;
+        float offset_ax = 0.0;
+        float offset_ay = 0.0;
+        float offset_az = 0.0;
 };

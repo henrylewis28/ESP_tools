@@ -139,14 +139,14 @@ esp_err_t MPU6050::readSensorData()
     IMUData new_data;
 
     // Accelerometer: raw -> g -> m/s^2
-    new_data.ax = (raw_ax / ACCEL_SCALE) * GRAVITY;
-    new_data.ay = (raw_ay / ACCEL_SCALE) * GRAVITY;
-    new_data.az = (raw_az / ACCEL_SCALE) * GRAVITY;
+    new_data.ax = (raw_ax / ACCEL_SCALE) * GRAVITY - offset_ax;
+    new_data.ay = (raw_ay / ACCEL_SCALE) * GRAVITY - offset_ay;
+    new_data.az = (raw_az / ACCEL_SCALE) * GRAVITY - offset_az;
 
     // Gyroscope: raw -> degrees/s -> radians/s
-    new_data.wx = (raw_wx / GYRO_SCALE) * DEG_TO_RAD;
-    new_data.wy = (raw_wy / GYRO_SCALE) * DEG_TO_RAD;
-    new_data.wz = (raw_wz / GYRO_SCALE) * DEG_TO_RAD;
+    new_data.wx = (raw_wx / GYRO_SCALE) * DEG_TO_RAD -offset_wx;
+    new_data.wy = (raw_wy / GYRO_SCALE) * DEG_TO_RAD -offset_wy;
+    new_data.wz = (raw_wz / GYRO_SCALE) * DEG_TO_RAD -offset_wz;
 
     new_data.timestamp_us = esp_timer_get_time();
     new_data.valid = true;
@@ -212,10 +212,28 @@ esp_err_t MPU6050::begin()
         return ESP_ERR_INVALID_STATE;
 
     // Register MPU-6050 as an I2C device
+
+    esp_err_t probe68 = i2c_master_probe(bus, 0x68, 100);
+    esp_err_t probe69 = i2c_master_probe(bus, 0x69, 100);
+
+    ESP_LOGI(TAG, "Probe 0x68: %s",
+            esp_err_to_name(probe68));
+
+    ESP_LOGI(TAG, "Probe 0x69: %s",
+            esp_err_to_name(probe69));
+
+    if (probe68 != ESP_OK && probe69 != ESP_OK)
+    {
+        ESP_LOGE(TAG, "No IMU detected");
+        return ESP_ERR_NOT_FOUND;
+    }
+
     i2c_device_config_t dev_config = {};
 
     dev_config.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    dev_config.device_address = ADDRESS;
+    dev_config.device_address =
+        (probe68 == ESP_OK) ? 0x68 : 0x69;
+
     dev_config.scl_speed_hz = 400000;
 
     esp_err_t err = i2c_master_bus_add_device(
@@ -224,23 +242,47 @@ esp_err_t MPU6050::begin()
         &device
     );
 
+    ESP_LOGI(TAG, "Add device status: %s",
+            esp_err_to_name(err));
+
     if (err != ESP_OK)
         return err;
 
+    
     // Verify device identity
-    uint8_t who_am_i = 0;
+    uint8_t who_am_i = 0xFF;
 
     err = readRegister(REG_WHO_AM_I, who_am_i);
 
-    if (err != ESP_OK || who_am_i != 0x68)
+    ESP_LOGI(TAG, "I2C return status: %s",
+            esp_err_to_name(err));
+
+    ESP_LOGI(TAG, "WHO_AM_I buffer: 0x%02X",
+            who_am_i);
+
+    if (err != ESP_OK)
     {
-        ESP_LOGE(TAG, "MPU6050 not detected. WHO_AM_I = 0x%02X",
-                 who_am_i);
+        ESP_LOGE(TAG, "I2C transaction failed");
+        return err;
+    }
 
-        i2c_master_bus_rm_device(device);
-        device = nullptr;
+    if (who_am_i == 0x68)
+    {
+        ESP_LOGI(TAG, "Standard MPU6050 identity detected");
+    }
+    else if (who_am_i == 0x75)
+    {
+        ESP_LOGW(TAG,
+            "Nonstandard MPU6050 identity detected. "
+            "Possible compatible clone.");
+    }
+    else
+    {
+        ESP_LOGE(TAG,
+            "Unexpected device identity: 0x%02X",
+            who_am_i);
 
-        return ESP_FAIL;
+        return ESP_ERR_INVALID_RESPONSE;
     }
 
     ESP_LOGI(TAG, "MPU6050 detected");
@@ -362,3 +404,29 @@ void MPU6050::stop()
     }
 }
 
+void MPU6050::Calibrate(){
+    float wx = 0.0;
+    float wy = 0.0;
+    float wz = 0.0;
+    float ax = 0.0;
+    float ay = 0.0;
+    float az = 0.0;
+    IMUData data;
+    for (int i = 0; i < 1000; i++){
+        getData(data);
+        wx += data.wx;
+        wy += data.wy;
+        wz += data.wz;
+        //ax += data.ax;
+        //ay += data.ay;
+        //az += (data.az - 9.80665);
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    offset_wx = wx/1000.0;
+    offset_wy = wy/1000.0;
+    offset_wz = wz/1000.0;
+    offset_ax = ax/1000.0;
+    offset_ay = ay/1000.0;
+    offset_az = az/1000.0;
+    ESP_LOGI(TAG, "WHO_AM_I buffer: wx: %.3f, wy: %.3f, wz: %.3f, ax: %.3f, ay: %.3f, az: %.3f",offset_wx,offset_wy,offset_wz,offset_ax,offset_ay,offset_az);
+}

@@ -25,4 +25,5 @@ class RGBIndicator{
         void off();
         void blink(uint8_t red, uint8_t green, uint8_t blue, uint32_t on_ms, uint32_t off_ms);
         void update();
+        void Initialize();
 };

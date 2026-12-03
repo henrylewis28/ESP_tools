@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS
-        "src/IMU.cpp"
+        "src/MPU6050.cpp"
     INCLUDE_DIRS
         "include"
     REQUIRES

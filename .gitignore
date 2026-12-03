@@ -1,0 +1,9 @@
+CmakeLists.txt
+main/
+.vscode/
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+commands.txt
