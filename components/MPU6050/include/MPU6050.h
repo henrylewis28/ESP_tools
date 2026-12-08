@@ -75,11 +75,4 @@ class MPU6050{
         // GPIO interrupt handler
         static void IRAM_ATTR interruptHandler(void* arg);
 
-        // calibration
-        float offset_wx = 0.0;
-        float offset_wy = 0.0;
-        float offset_wz = 0.0;
-        float offset_ax = 0.0;
-        float offset_ay = 0.0;
-        float offset_az = 0.0;
 };

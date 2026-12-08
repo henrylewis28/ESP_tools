@@ -139,14 +139,14 @@ esp_err_t MPU6050::readSensorData()
     IMUData new_data;
 
     // Accelerometer: raw -> g -> m/s^2
-    new_data.ax = (raw_ax / ACCEL_SCALE) * GRAVITY - offset_ax;
-    new_data.ay = (raw_ay / ACCEL_SCALE) * GRAVITY - offset_ay;
-    new_data.az = (raw_az / ACCEL_SCALE) * GRAVITY - offset_az;
+    new_data.ax = (raw_ay / ACCEL_SCALE) * GRAVITY;
+    new_data.ay = (raw_ax / ACCEL_SCALE) * GRAVITY;
+    new_data.az = -(raw_az / ACCEL_SCALE) * GRAVITY;
 
     // Gyroscope: raw -> degrees/s -> radians/s
-    new_data.wx = (raw_wx / GYRO_SCALE) * DEG_TO_RAD -offset_wx;
-    new_data.wy = (raw_wy / GYRO_SCALE) * DEG_TO_RAD -offset_wy;
-    new_data.wz = (raw_wz / GYRO_SCALE) * DEG_TO_RAD -offset_wz;
+    new_data.wx = (raw_wy / GYRO_SCALE) * DEG_TO_RAD;
+    new_data.wy = (raw_wx / GYRO_SCALE) * DEG_TO_RAD;
+    new_data.wz = -(raw_wz / GYRO_SCALE) * DEG_TO_RAD;
 
     new_data.timestamp_us = esp_timer_get_time();
     new_data.valid = true;
@@ -419,7 +419,7 @@ void MPU6050::Calibrate(IMUData& offset){
         wz += data.wz;
         ax += data.ax;
         ay += data.ay;
-        az += (data.az - 9.80665);
+        az += (data.az + 9.80665);
         vTaskDelay(pdMS_TO_TICKS(5));
     }
     offset.wx = wx/1000.0;
