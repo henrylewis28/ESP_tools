@@ -1,4 +1,4 @@
-CmakeLists.txt
+/CMakeLists.txt
 main/
 .vscode/
 build/
