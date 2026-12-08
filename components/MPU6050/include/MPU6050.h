@@ -30,7 +30,7 @@ class MPU6050{
         bool getData(IMUData& data);
         bool isNewDataAvailable() const;
         void stop();
-        void Calibrate();
+        void Calibrate(IMUData& offset);
 
     private:
         static constexpr uint8_t ADDRESS = 0x68;

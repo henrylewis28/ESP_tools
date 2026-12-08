@@ -404,7 +404,7 @@ void MPU6050::stop()
     }
 }
 
-void MPU6050::Calibrate(){
+void MPU6050::Calibrate(IMUData& offset){
     float wx = 0.0;
     float wy = 0.0;
     float wz = 0.0;
@@ -417,16 +417,16 @@ void MPU6050::Calibrate(){
         wx += data.wx;
         wy += data.wy;
         wz += data.wz;
-        //ax += data.ax;
-        //ay += data.ay;
-        //az += (data.az - 9.80665);
+        ax += data.ax;
+        ay += data.ay;
+        az += (data.az - 9.80665);
         vTaskDelay(pdMS_TO_TICKS(5));
     }
-    offset_wx = wx/1000.0;
-    offset_wy = wy/1000.0;
-    offset_wz = wz/1000.0;
-    offset_ax = ax/1000.0;
-    offset_ay = ay/1000.0;
-    offset_az = az/1000.0;
+    offset.wx = wx/1000.0;
+    offset.wy = wy/1000.0;
+    offset.wz = wz/1000.0;
+    offset.ax = ax/1000.0;
+    offset.ay = ay/1000.0;
+    offset.az = az/1000.0;
     ESP_LOGI(TAG, "WHO_AM_I buffer: wx: %.3f, wy: %.3f, wz: %.3f, ax: %.3f, ay: %.3f, az: %.3f",offset_wx,offset_wy,offset_wz,offset_ax,offset_ay,offset_az);
 }
