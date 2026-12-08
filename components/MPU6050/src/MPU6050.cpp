@@ -428,5 +428,5 @@ void MPU6050::Calibrate(IMUData& offset){
     offset.ax = ax/1000.0;
     offset.ay = ay/1000.0;
     offset.az = az/1000.0;
-    ESP_LOGI(TAG, "WHO_AM_I buffer: wx: %.3f, wy: %.3f, wz: %.3f, ax: %.3f, ay: %.3f, az: %.3f",offset_wx,offset_wy,offset_wz,offset_ax,offset_ay,offset_az);
+    ESP_LOGI(TAG, "WHO_AM_I buffer: wx: %.3f, wy: %.3f, wz: %.3f, ax: %.3f, ay: %.3f, az: %.3f",offset.wx,offset.wy,offset.wz,offset.ax,offset.ay,offset.az);
 }
