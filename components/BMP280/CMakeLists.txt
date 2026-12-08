@@ -1,0 +1,10 @@
+idf_component_register(
+    SRCS
+        "src/BMP280.cpp"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_timer
+)
