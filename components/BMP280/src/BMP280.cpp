@@ -415,17 +415,19 @@ void BMP280::acquisitionTask(void* arg) {
     vTaskDelete(nullptr);
 }
 
-BarometerData BMP280::getData() {
+bool BMP280::getData(BarometerData& data) {
+    if (!isNewDataAvailable()){
+        return false;
+    }
 
     portENTER_CRITICAL(&data_lock);
 
-    BarometerData data = latest_data;
+    data = latest_data;
 
     last_read_sequence = data.sequence;
 
     portEXIT_CRITICAL(&data_lock);
-
-    return data;
+    return true;
 }
 
 bool BMP280::isNewDataAvailable() {

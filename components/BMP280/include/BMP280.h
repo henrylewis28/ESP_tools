@@ -35,7 +35,7 @@ public:
     bool begin();
     void stop();
 
-    BarometerData getData();
+    bool getData(BarometerData& data);
     bool isNewDataAvailable();
 
     bool Calibrate(uint16_t samples = 50);
