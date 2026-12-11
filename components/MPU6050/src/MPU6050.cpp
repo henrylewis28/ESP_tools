@@ -16,12 +16,17 @@ static const char* TAG = "MPU6050";
 
 MPU6050::MPU6050(
     i2c_master_bus_handle_t bus_handle,
-    gpio_num_t interrupt_pin
+    gpio_num_t interrupt_pin, bool invert
 ):
     bus(bus_handle),
     device(nullptr),
     int_pin(interrupt_pin)
 {
+    if (invert){
+        inversion = -1.0f;
+    } else{
+        inversion = 1.0f;
+    }
 }
 
 MPU6050::~MPU6050()
@@ -140,13 +145,13 @@ esp_err_t MPU6050::readSensorData()
 
     // Accelerometer: raw -> g -> m/s^2
     new_data.ax = -(raw_ay / ACCEL_SCALE) * GRAVITY;
-    new_data.ay = -(raw_ax / ACCEL_SCALE) * GRAVITY;
-    new_data.az = (raw_az / ACCEL_SCALE) * GRAVITY;
+    new_data.ay = -(raw_ax / ACCEL_SCALE) * GRAVITY * inversion;
+    new_data.az = (raw_az / ACCEL_SCALE) * GRAVITY * inversion;
 
     // Gyroscope: raw -> degrees/s -> radians/s
     new_data.wx = (raw_wy / GYRO_SCALE) * DEG_TO_RAD;
-    new_data.wy = (raw_wx / GYRO_SCALE) * DEG_TO_RAD;
-    new_data.wz = -(raw_wz / GYRO_SCALE) * DEG_TO_RAD;
+    new_data.wy = (raw_wx / GYRO_SCALE) * DEG_TO_RAD * inversion;
+    new_data.wz = -(raw_wz / GYRO_SCALE) * DEG_TO_RAD * inversion;
 
     new_data.timestamp_us = esp_timer_get_time();
     new_data.valid = true;

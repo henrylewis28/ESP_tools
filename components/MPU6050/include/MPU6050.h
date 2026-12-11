@@ -24,7 +24,7 @@ struct IMUData{
 
 class MPU6050{
     public:
-        MPU6050(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin);
+        MPU6050(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin, bool invert);
         ~MPU6050();
         esp_err_t begin();
         bool getData(IMUData& data);
@@ -74,5 +74,8 @@ class MPU6050{
 
         // GPIO interrupt handler
         static void IRAM_ATTR interruptHandler(void* arg);
+
+        // inversion
+        float inversion;
 
 };
