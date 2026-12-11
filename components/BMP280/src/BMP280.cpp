@@ -521,7 +521,7 @@ bool BMP280::Calibrate(uint16_t samples) {
         if (esp_timer_get_time() - start >
             timeout_us) {
 
-            ESP_LOGE(TAG, "Calibration timed out");
+            ESP_LOGE(TAG, "Calibration timed out: %03d of %03d samples collected",count,samples);
             return false;
         }
 
