@@ -152,9 +152,9 @@ esp_err_t MPU6050::readSensorData()
     new_data.valid = true;
 
     // calibration
-    new_data.ax -= offset_ax;
-    new_data.ay -= offset_ay;
-    new_data.az -= offset_az;
+    //new_data.ax -= offset_ax;
+    //new_data.ay -= offset_ay;
+    //new_data.az -= offset_az;
 
     new_data.wx -= offset_wx;
     new_data.wy -= offset_wy;
