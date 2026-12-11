@@ -24,13 +24,14 @@ struct IMUData{
 
 class MPU6050{
     public:
-        MPU6050(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin, bool invert);
+        MPU6050() = default;
+        void init(i2c_master_bus_handle_t bus, gpio_num_t interrupt_pin, bool invert);
         ~MPU6050();
         esp_err_t begin();
         bool getData(IMUData& data);
         bool isNewDataAvailable() const;
         void stop();
-        void Calibrate(IMUData& offset);
+        void Calibrate();
 
     private:
         static constexpr uint8_t ADDRESS = 0x68;
@@ -78,4 +79,11 @@ class MPU6050{
         // inversion
         float inversion;
 
+        // calibration
+        float offset_wx = 0.0f;
+        float offset_wy = 0.0f;
+        float offset_wz = 0.0f;
+        float offset_ax = 0.0f;
+        float offset_ay = 0.0f;
+        float offset_az = 0.0f;
 };

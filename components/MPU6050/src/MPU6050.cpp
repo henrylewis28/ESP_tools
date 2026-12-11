@@ -14,14 +14,10 @@
 
 static const char* TAG = "MPU6050";
 
-MPU6050::MPU6050(
-    i2c_master_bus_handle_t bus_handle,
-    gpio_num_t interrupt_pin, bool invert
-):
-    bus(bus_handle),
-    device(nullptr),
-    int_pin(interrupt_pin)
-{
+void MPU6050::init(i2c_master_bus_handle_t bus_handle,gpio_num_t interrupt_pin, bool invert){
+    bus = bus_handle;
+    device = nullprt;
+    int_pin = interrupt_pin;
     if (invert){
         inversion = -1.0f;
     } else{
@@ -155,6 +151,15 @@ esp_err_t MPU6050::readSensorData()
 
     new_data.timestamp_us = esp_timer_get_time();
     new_data.valid = true;
+
+    // calibration
+    new_data.ax -= offset_ax;
+    new_data.ay -= offset_ay;
+    new_data.az -= offset_az;
+
+    new_data.wx -= offset_wx;
+    new_data.wy -= offset_wy;
+    new_data.wz -= offset_wz;
 
     // Atomically update the latest measurement
     portENTER_CRITICAL(&data_mux);
@@ -409,7 +414,7 @@ void MPU6050::stop()
     }
 }
 
-void MPU6050::Calibrate(IMUData& offset){
+void MPU6050::Calibrate(){
     float wx = 0.0;
     float wy = 0.0;
     float wz = 0.0;
@@ -427,11 +432,11 @@ void MPU6050::Calibrate(IMUData& offset){
         az += (data.az - 9.80665);
         vTaskDelay(pdMS_TO_TICKS(5));
     }
-    offset.wx = wx/1000.0;
-    offset.wy = wy/1000.0;
-    offset.wz = wz/1000.0;
-    offset.ax = ax/1000.0;
-    offset.ay = ay/1000.0;
-    offset.az = az/1000.0;
-    ESP_LOGI(TAG, "WHO_AM_I buffer: wx: %.3f, wy: %.3f, wz: %.3f, ax: %.3f, ay: %.3f, az: %.3f",offset.wx,offset.wy,offset.wz,offset.ax,offset.ay,offset.az);
+    offset_wx = wx/1000.0;
+    offset_wy = wy/1000.0;
+    offset_wz = wz/1000.0;
+    offset_ax = ax/1000.0;
+    offset_ay = ay/1000.0;
+    offset._az = az/1000.0;
+    ESP_LOGI(TAG, "Calibration Results: wx: %3.3f, wy: %3.3f, wz: %3.3f, ax: %3.3f, ay: %3.3f, az: %3.3f",offset_wx,offset_wy,offset_wz,offset_ax,offset_ay,offset_az);
 }

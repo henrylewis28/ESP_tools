@@ -21,12 +21,8 @@ struct BarometerData {
 
 class BMP280 {
 public:
-
-    explicit BMP280(
-        i2c_master_bus_handle_t bus_handle,
-        uint8_t address = 0x76
-    );
-
+    BMP280() = default;
+    void init(i2c_master_bus_handle_t bus_handle,uint8_t address = 0x76);
     ~BMP280();
 
     BMP280(const BMP280&) = delete;
