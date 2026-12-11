@@ -7,9 +7,8 @@
 
 static const char* TAG = "BMP280";
 
-void BMP280::init(i2c_master_bus_handle_t bus_handle,uint8_t address){
+void BMP280::init(i2c_master_bus_handle_t bus_handle){
     bus = bus_handle;
-    ADDRESS = address;
 }
 
 BMP280::~BMP280() {

@@ -45,8 +45,8 @@ class MPU6050{
         static constexpr uint8_t REG_ACCEL_XOUT_H = 0x3B;
         static constexpr uint8_t REG_WHO_AM_I = 0x75;
 
-        i2c_master_bus_handle_t bus;
-        i2c_master_dev_handle_t device;
+        i2c_master_bus_handle_t bus = nullptr;
+        i2c_master_dev_handle_t device = nullptr;
 
         gpio_num_t int_pin;
 

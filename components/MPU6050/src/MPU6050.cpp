@@ -16,7 +16,6 @@ static const char* TAG = "MPU6050";
 
 void MPU6050::init(i2c_master_bus_handle_t bus_handle,gpio_num_t interrupt_pin, bool invert){
     bus = bus_handle;
-    device = nullprt;
     int_pin = interrupt_pin;
     if (invert){
         inversion = -1.0f;
@@ -437,6 +436,6 @@ void MPU6050::Calibrate(){
     offset_wz = wz/1000.0;
     offset_ax = ax/1000.0;
     offset_ay = ay/1000.0;
-    offset._az = az/1000.0;
+    offset_az = az/1000.0;
     ESP_LOGI(TAG, "Calibration Results: wx: %3.3f, wy: %3.3f, wz: %3.3f, ax: %3.3f, ay: %3.3f, az: %3.3f",offset_wx,offset_wy,offset_wz,offset_ax,offset_ay,offset_az);
 }
