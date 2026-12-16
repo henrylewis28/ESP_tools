@@ -1,0 +1,11 @@
+idf_component_register(
+    SRCS
+        "src/Joystick.cpp"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        esp_adc
+        esp_driver_gpio
+        esp_timer
+        freertos
+)
